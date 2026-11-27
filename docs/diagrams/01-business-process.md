@@ -8,8 +8,9 @@ Last reviewed: 2026-11-28 · commit `abeac67`
 
 ```mermaid
 flowchart LR
-  OWNER["owner แก้ lib/learn.ts (TRACKS)"] --> MAIN["push main + CI"]
-  MAIN --> DEPLOY["Vercel Git deploy (PRODUCT.md ตรวจ 2026-11-19: push main = deploy)"]
+  OWNER["owner แก้ lib/learn.ts (TRACKS)"] --> MAIN["push main"]
+  MAIN --> CI["GitHub Actions CI (แยกเส้นทาง)"]
+  MAIN --> DEPLOY["Vercel Git deploy ตอน push (PRODUCT.md ตรวจ 2026-11-19) ไม่รอ CI [ต้องยืนยัน: ไม่มี gate ใน repo]"]
   VISITOR["ผู้เยี่ยมชม เปิด /"] --> INDEX["learn-index: รายการ path จาก TRACKS"]
   INDEX --> FILTER["ค้นหา title/category/summary + กรอง All/Frontend/Data/Systems"]
   FILTER -->|"ไม่พบ"| EMPTY["empty state + ปุ่ม Clear search and filter"]
@@ -19,9 +20,9 @@ flowchart LR
   AGENT["MCP client"] --> MCP["POST /api/mcp : get_all, get_by_id, search"]
   MCP --> TRACKS[("TRACKS ใน lib/learn.ts")]
   INDEX --> TRACKS
-  MCP -->|"id ไม่มี, tool/method ไม่รู้จัก, JSON เสีย"| ERR["JSON-RPC error 400"]
-  INDEX -->|"error ฝั่ง browser/server"| SENTRY["Sentry (errors only, scrub PII) ถ้ามี DSN"]
-  VISITOR --> MORE["/more-projects : redirect ถาวรไป bookchaowalit.com"]
+  MCP -->|"get_by_id ไม่พบ path, tool ไม่รู้จัก (-32602), method ไม่รู้จัก (-32601), JSON เสีย (-32700)"| ERR["HTTP 400 + JSON-RPC error.code ตามกรณี"]
+  INDEX -->|"error ฝั่ง browser/server"| SENTRY["Sentry ถ้ามี DSN: ตัด request/user/breadcrumbs/extra ก่อนส่ง (errors only)"]
+  OLDURL["คำขอ URL เดิม /more-projects (ไม่มีลิงก์จากหน้า)"] -->|"308 redirect ถาวร"| MORE["bookchaowalit.com"]
 ```
 
 Sources: `lib/learn.ts`, `components/learn-index.tsx`, `components/mark-progress.tsx`, `app/paths/[id]/page.tsx`, `app/api/mcp/route.ts`, `lib/sentry.ts`, `next.config.ts`, `PRODUCT.md`
