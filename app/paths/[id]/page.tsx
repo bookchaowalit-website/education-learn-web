@@ -4,6 +4,10 @@ import { ArticleHeader, Pager, Prose, TableScroll, neighbours } from "@/componen
 import { LearnFrame, levelLabel } from "@/components/learn-frame";
 import { MarkProgress } from "@/components/mark-progress";
 import { TRACKS, getTrack, trackScope } from "@/lib/learn";
+import { socialCard } from "@/lib/social-card";
+
+// A page that sets its own openGraph replaces the root one, so it carries the card image itself.
+const CARD = socialCard("https://learn.bookchaowalit.com");
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -18,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!track) return { title: "Path not found" };
   const title = `${track.title} | Learn Paths`;
   const url = `/paths/${track.id}`;
-  return { title, description: track.summary, alternates: { canonical: url }, openGraph: { type: "article", title, description: track.summary, url, siteName: "Bookchaowalit" } };
+  return { title, description: track.summary, alternates: { canonical: url }, openGraph: { type: "article", title, description: track.summary, url, siteName: "Bookchaowalit", ...CARD.openGraph }, twitter: CARD.twitter };
 }
 
 export default async function PathPage({ params }: Props) {
